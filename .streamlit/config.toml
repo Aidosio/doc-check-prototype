@@ -1,0 +1,11 @@
+[server]
+# только этот компьютер: из сети сервис не виден
+address = "localhost"
+headless = true
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

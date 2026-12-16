@@ -2,3 +2,5 @@ reportlab>=4.0
 Pillow>=10.0
 anthropic>=2.22
 pydantic>=2.0
+streamlit>=1.40
+pandas>=2.0
