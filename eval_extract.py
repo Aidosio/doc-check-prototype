@@ -9,7 +9,7 @@
 (фото распечатанных комплектов: kits_phone/C01/schet.jpg, kits_phone/C01/schet_2.jpg и т. п.).
 Остальные комплекты оставлены для финального теста: без --final они не запускаются.
 
-Локальный тест через подписку Claude (Claude Code): добавьте --backend cli.
+По умолчанию чтение через подписку Claude (Claude Code), локальный тест. Через API: --backend api.
 
 Ответы модели кэшируются в results/<модель>/<источник>/<ID>/<документ>.json, повторный запуск не платит
 второй раз (--force, чтобы перечитать). Отчёт: results/extract_eval.md.
@@ -309,7 +309,7 @@ def main():
     ap.add_argument("--estimate", action="store_true", help="только оценка цены")
     ap.add_argument("--force", action="store_true", help="не брать ответы из кэша")
     ap.add_argument("--effort", default="medium")
-    ap.add_argument("--backend", choices=["api", "cli"], default="api",
+    ap.add_argument("--backend", choices=["api", "cli"], default="cli",
                     help="cli = локальный тест через Claude Code и подписку (цена в отчёте — расчётная по API)")
     ap.add_argument("--report-only", action="store_true", help="пересчитать отчёт по кэшу без API")
     a = ap.parse_args()

@@ -5,8 +5,8 @@
 Чтение кэшируется там же, где у eval_extract.py: results/<модель>[-cli]/kits/<ID>/<документ>.json,
 повторный запуск не платит второй раз (--force, чтобы перечитать).
 
-    python run_path.py                       # через API (ключ из ANTHROPIC_API_KEY)
-    python run_path.py --backend cli         # локальный тест через подписку Claude Code
+    python run_path.py                       # локальный тест через подписку Claude Code (по умолчанию)
+    python run_path.py --backend api         # через API (ключ из ANTHROPIC_API_KEY)
     python run_path.py --source key          # без нейросети: чтение из answer_key.json (проверка сверки и экрана)
 
 Отчёты: report/sverka/<ID>.html, сводка: report/2_sverka_put.md
@@ -53,7 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kits", nargs="*", default=TUNE)
     ap.add_argument("--final", action="store_true", help="разрешить комплекты финального теста")
-    ap.add_argument("--backend", choices=["api", "cli"], default="api")
+    ap.add_argument("--backend", choices=["api", "cli"], default="cli")
     ap.add_argument("--model", default="claude-haiku-5-5")
     ap.add_argument("--source", choices=["model", "key"], default="model")
     ap.add_argument("--force", action="store_true")

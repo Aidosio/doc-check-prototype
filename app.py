@@ -7,8 +7,8 @@
 
 Ключ API берётся только из ANTHROPIC_API_KEY.
 
-Локальный тест через подписку Claude Code (без ключа API):
-    streamlit run app.py -- --backend cli
+По умолчанию чтение идёт через подписку Claude Code (локальный тест, ключ не нужен).
+Через API (для клиентов): streamlit run app.py -- --backend api
 
 Для проверки экрана без нейросети можно подставить готовое чтение (JSON в формате кэша eval_extract.py):
     streamlit run app.py -- --readings results/claude-haiku-5-5/kits/C01
@@ -40,7 +40,7 @@ st.set_page_config(page_title="Проверка документов", layout="w
 def cli_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--readings", help="папка с готовым чтением: zayavka.json, nakladnaya.json|ttn.json, schet.json")
-    ap.add_argument("--backend", choices=["api", "cli"], default="api",
+    ap.add_argument("--backend", choices=["api", "cli"], default="cli",
                     help="cli = локальный тест через подписку Claude Code (не для клиентов)")
     return ap.parse_known_args(sys.argv[1:])[0]
 
