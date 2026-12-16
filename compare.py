@@ -231,14 +231,35 @@ def is_no_vat(v: Optional[str]) -> bool:
     return bool(v) and "без" in v.lower()
 
 
+def transport_type(t: dict) -> str:
+    """ТТН или накладная З-2. Решают поля документа, а не только ответ модели: в final-v1 модель назвала
+    ТТН накладной З-2 (C03), и сверка потребовала цен, которых в ТТН нет."""
+    ttn_marks = any(status_of(t, f) == "прочитано" for f in ("carrier_name", "carrier_bin", "weight_total"))
+    items = t.get("items") or []
+    money = status_of(t, "total") == "прочитано" or any(
+        status_of(t, f"items[{i}].{f}") == "прочитано" for i in range(len(items)) for f in ("price", "sum"))
+    if ttn_marks and not money:
+        return "ТТН"
+    if money and not ttn_marks:
+        return "накладная З-2"
+    return t.get("doc_type") if t.get("doc_type") in ("ТТН", "накладная З-2") else "накладная З-2"
+
+
+def slot_type(role: str, d: dict) -> str:
+    """Какой документ на самом деле лежит в слоте (для проверки «тот ли файл загружен»)."""
+    dt = d.get("doc_type") or "другое"
+    if role == "transport" and dt in SLOT_TYPES["transport"]:
+        return transport_type(d)
+    return dt
+
+
 # ------------------------------------------------------------------ сверка
 class Checker:
     def __init__(self, docs: Dict[str, dict]):
         self.docs = docs
         self.f: List[Finding] = []
         t = docs.get("transport") or {}
-        self.ttype = t.get("doc_type") if t.get("doc_type") in ("ТТН", "накладная З-2") else (
-            "ТТН" if status_of(t, "carrier_name") == "прочитано" else "накладная З-2")
+        self.ttype = transport_type(t)
         self.label = {"zayavka": "Заявка", "transport": "ТТН" if self.ttype == "ТТН" else "Накладная",
                       "schet": "Счёт"}
         self.kind = {"zayavka": "заявка", "transport": self.ttype, "schet": "счёт на оплату"}

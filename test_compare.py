@@ -181,6 +181,9 @@ def test_edges():
     setv(d["schet"], "total", money(s_total + 500))
     run("итог счёта неверный, НДС и прописью от него: одна причина", d, C.VERDICT_BAD, top_bad=1)
 
+    d = copy.deepcopy(c03)
+    d["transport"]["doc_type"] = "накладная З-2"
+    run("ТТН, которую модель назвала накладной (final-v1, C03): тип по полям, можно отправлять", d, C.VERDICT_OK)
     d = copy.deepcopy(c01)
     d["schet"]["doc_type"] = "накладная З-2"
     run("в слот «Счёт» загружен другой документ: проверьте", d, C.VERDICT_CHECK, 0, C.CHECK)
