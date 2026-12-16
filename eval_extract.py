@@ -9,6 +9,8 @@
 (фото распечатанных комплектов: kits_phone/C01/schet.jpg, kits_phone/C01/schet_2.jpg и т. п.).
 Остальные комплекты оставлены для финального теста: без --final они не запускаются.
 
+Локальный тест через подписку Claude (Claude Code): добавьте --backend cli.
+
 Ответы модели кэшируются в results/<модель>/<источник>/<ID>/<документ>.json, повторный запуск не платит
 второй раз (--force, чтобы перечитать). Отчёт: results/extract_eval.md.
 """
@@ -220,31 +222,33 @@ def estimate(jobs, models):
 
 
 # ------------------------------------------------------------------ прогон
-def run(jobs, models, force, effort):
-    from extract import extract
+def run(jobs, models, force, effort, backend="api"):
+    from extract import extract, extract_cli
+    fn = extract_cli if backend == "cli" else extract
     out = defaultdict(list)
     for m in models:
         mid = MODEL_IDS.get(m, m)
+        tag = mid if backend == "api" else f"{mid}@подписка"
         for src, kit, files in jobs:
             kit_rows, secs, cost = [], 0.0, 0.0
             for doc, paths in files.items():
-                cache = ROOT / "results" / mid / src / kit["id"] / f"{doc}.json"
+                cache = ROOT / "results" / (mid if backend == "api" else f"{mid}-cli") / src / kit["id"] / f"{doc}.json"
                 if cache.exists() and not force:
                     res = json.loads(cache.read_text(encoding="utf-8"))
                 else:
                     try:
-                        res = extract([str(p) for p in paths], mid, effort)
+                        res = fn([str(p) for p in paths], mid, effort)
                     except Exception as e:  # noqa: BLE001
                         print(f"  {mid} {src}/{kit['id']}/{doc}: ошибка {e}")
                         continue
                     cache.parent.mkdir(parents=True, exist_ok=True)
                     cache.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
                 secs += res["seconds"]
-                cost += res["cost_usd"]
+                cost += res["cost_usd"] if backend == "api" else (res.get("api_equivalent_usd") or 0)
                 for f, e, g, verdict in compare(kit, doc, res):
                     kit_rows.append({"doc": doc, "field": f, "expected": e, "got": g, "verdict": verdict})
-            out[mid].append({"src": src, "kit": kit["id"], "rows": kit_rows, "seconds": secs, "cost": cost})
-            print(f"  {mid} {src}/{kit['id']}: готово, {secs:.0f} с, ${cost:.3f}")
+            out[tag].append({"src": src, "kit": kit["id"], "rows": kit_rows, "seconds": secs, "cost": cost})
+            print(f"  {tag} {src}/{kit['id']}: готово, {secs:.0f} с, ${cost:.3f}")
     return out
 
 
@@ -305,6 +309,8 @@ def main():
     ap.add_argument("--estimate", action="store_true", help="только оценка цены")
     ap.add_argument("--force", action="store_true", help="не брать ответы из кэша")
     ap.add_argument("--effort", default="medium")
+    ap.add_argument("--backend", choices=["api", "cli"], default="api",
+                    help="cli = локальный тест через Claude Code и подписку (цена в отчёте — расчётная по API)")
     ap.add_argument("--report-only", action="store_true", help="пересчитать отчёт по кэшу без API")
     a = ap.parse_args()
     jobs = collect_jobs(a.kits, a.final)
@@ -314,7 +320,7 @@ def main():
     if a.report_only:
         import os
         os.environ.setdefault("ANTHROPIC_API_KEY", "")
-    report(run(jobs, a.models, a.force, a.effort))
+    report(run(jobs, a.models, a.force, a.effort, a.backend))
 
 
 if __name__ == "__main__":

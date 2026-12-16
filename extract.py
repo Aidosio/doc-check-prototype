@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Чтение одного документа (PDF или фото) через Claude API -> JSON по schema.Document.
 
-Ключ берётся только из переменной окружения ANTHROPIC_API_KEY.
+Два режима:
+  --backend api (по умолчанию): Claude API, ключ только из ANTHROPIC_API_KEY. Это режим продукта.
+  --backend cli: локальный тест через Claude Code с вашей подпиской (команда `claude` должна быть
+                 установлена и залогинена). Только для локальных тестов, не для продукта: свой системный
+                 промпт Claude Code и инструмент Read, поэтому время и токены не равны API.
 Модели передаётся только содержимое документа: без имени файла, номера комплекта и ключа ответов.
 
 Пример:
@@ -12,7 +16,10 @@ import argparse
 import base64
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 from decimal import Decimal
 from pathlib import Path
@@ -93,14 +100,66 @@ def extract(paths, model, effort="medium"):
     }
 
 
+def extract_cli(paths, model, effort="medium"):
+    """Локальный тест через Claude Code (подписка). Файлы копируются с нейтральными именами doc_1.pdf и т. п.,
+    чтобы модель не видела ни имени файла, ни номера комплекта."""
+    exe = shutil.which("claude")
+    if not exe:
+        raise SystemExit("Не найдена команда claude (Claude Code). Установите и выполните claude /login.")
+    tmp = Path(tempfile.mkdtemp(prefix="doc_"))
+    try:
+        names = []
+        for i, p in enumerate(paths, 1):
+            p = Path(p)
+            dst = tmp / f"doc_{i}{p.suffix.lower()}"
+            shutil.copy(p, dst)
+            names.append(dst.name)
+        prompt = (f"В текущей папке {len(names)} файл(а) одного документа: {', '.join(names)}. "
+                  "Открой их инструментом Read и перепиши поля по правилам. Ответ строго по JSON-схеме.")
+        cmd = [exe, "-p", prompt, "--model", model, "--output-format", "json",
+               "--json-schema", json.dumps(Document.model_json_schema(), ensure_ascii=False),
+               "--system-prompt", SYSTEM, "--tools", "Read", "--allowedTools", "Read",
+               "--strict-mcp-config", "--no-session-persistence", "--effort", effort]
+        t0 = time.monotonic()
+        proc = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, encoding="utf-8", timeout=900)
+        seconds = time.monotonic() - t0
+        if proc.returncode != 0:
+            raise RuntimeError(f"claude завершился с кодом {proc.returncode}: {proc.stderr.strip()[:500]}")
+        out = json.loads(proc.stdout)
+        if out.get("is_error"):
+            raise RuntimeError(f"claude: {out.get('result')}")
+        data = out.get("structured_output")
+        if data is None:
+            txt = out.get("result", "")
+            txt = txt[txt.find("{"): txt.rfind("}") + 1]
+            data = json.loads(txt)
+        doc = Document.model_validate(data)
+        usage = out.get("usage") or {}
+        return {
+            "document": doc.model_dump(),
+            "model": model,
+            "backend": "cli (подписка)",
+            "seconds": round(seconds, 1),
+            "input_tokens": (usage.get("input_tokens") or 0) + (usage.get("cache_read_input_tokens") or 0)
+            + (usage.get("cache_creation_input_tokens") or 0),
+            "output_tokens": usage.get("output_tokens") or 0,
+            "cost_usd": 0.0,
+            "api_equivalent_usd": out.get("total_cost_usd"),
+        }
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", help="PDF или фото одного документа (несколько фото = страницы)")
     ap.add_argument("--model", default="claude-haiku-5-5", help="claude-opus-5-5 | claude-haiku-5-5 | opus | haiku")
     ap.add_argument("--effort", default="medium")
+    ap.add_argument("--backend", choices=["api", "cli"], default="api")
     ap.add_argument("--out")
     a = ap.parse_args()
-    res = extract(a.files, MODELS.get(a.model, a.model), a.effort)
+    fn = extract_cli if a.backend == "cli" else extract
+    res = fn(a.files, MODELS.get(a.model, a.model), a.effort)
     txt = json.dumps(res, ensure_ascii=False, indent=1)
     if a.out:
         Path(a.out).write_text(txt, encoding="utf-8")
