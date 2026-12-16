@@ -215,7 +215,7 @@ def main():
         df = pd.DataFrame(rows, columns=["Документ", "Поле", "Значение", "Статус чтения", "Исправлено"])
         roles = {lab: r for r, lab in labels.items()}
         edited_df = st.data_editor(df, disabled=["Документ", "Поле", "Статус чтения", "Исправлено"],
-                                   hide_index=True, use_container_width=True, key="grid")
+                                   hide_index=True, width="stretch", key="grid")
         changed = edited_df["Значение"] != df["Значение"]
         if changed.any():
             for _, row in edited_df[changed].iterrows():
@@ -225,7 +225,7 @@ def main():
         checks = [(x["rule"], x["what"], x["status"], "; ".join(f"{k}: {val}" for k, val in x["values"].items()),
                    x["note"]) for c in res["checks"] for x in [c] + c["dependents"]]
         st.dataframe(pd.DataFrame(checks, columns=["Правило", "Проверка", "Статус", "Значения", "Пометка"]),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
 
     c1, c2, c3, _ = st.columns([1, 1, 1, 3])
     with c1:
