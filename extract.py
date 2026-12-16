@@ -75,10 +75,11 @@ def cost_usd(model, usage):
     return (Decimal(tokens_in) * pin + Decimal(usage.output_tokens or 0) * pout) / Decimal(1_000_000)
 
 
-def extract(paths, model, effort="medium"):
+def extract(paths, model, effort="medium", max_retries=2, timeout=600.0):
+    """max_retries и timeout — для финального теста: там повтор делает сам тест (один раз, с записью в журнал)."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise SystemExit("Нет ANTHROPIC_API_KEY в переменных окружения.")
-    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"], max_retries=max_retries, timeout=timeout)
     kwargs = dict(model=model, max_tokens=32000, system=SYSTEM,
                   messages=[{"role": "user", "content": content_blocks(paths)}],
                   output_format=Document, output_config={"effort": effort})
