@@ -7,6 +7,9 @@
 
 Ключ API берётся только из ANTHROPIC_API_KEY.
 
+Локальный тест через подписку Claude Code (без ключа API):
+    streamlit run app.py -- --backend cli
+
 Для проверки экрана без нейросети можно подставить готовое чтение (JSON в формате кэша eval_extract.py):
     streamlit run app.py -- --readings results/claude-haiku-5-5/kits/C01
 """
@@ -37,6 +40,8 @@ st.set_page_config(page_title="Проверка документов", layout="w
 def cli_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--readings", help="папка с готовым чтением: zayavka.json, nakladnaya.json|ttn.json, schet.json")
+    ap.add_argument("--backend", choices=["api", "cli"], default="api",
+                    help="cli = локальный тест через подписку Claude Code (не для клиентов)")
     return ap.parse_known_args(sys.argv[1:])[0]
 
 
@@ -70,9 +75,9 @@ def load_readings(folder):
     return out, files
 
 
-def read_slot(uploaded):
+def read_slot(uploaded, backend="api"):
     """Прочитать файлы одного документа. Кэш по содержимому, чтобы не платить дважды."""
-    from extract import extract
+    from extract import extract, extract_cli
 
     h = hashlib.sha256(b"".join(f.getvalue() for f in uploaded)).hexdigest()
     cache = st.session_state.setdefault("read_cache", {})
@@ -85,7 +90,7 @@ def read_slot(uploaded):
             p = Path(tmp) / f"doc_{i}{Path(f.name).suffix.lower()}"
             p.write_bytes(f.getvalue())
             paths.append(str(p))
-        res = extract(paths, MODEL)
+        res = (extract_cli if backend == "cli" else extract)(paths, MODEL)
     cache[h] = res
     return res
 
@@ -156,24 +161,24 @@ def main():
                                              help="PDF, скан или фото. Несколько страниц — несколько файлов.")
     ready = all(uploads[r] for r, _ in SLOTS)
     if st.button("Проверить", type="primary", disabled=not ready):
-        if not os.environ.get("ANTHROPIC_API_KEY"):
+        if args.backend == "api" and not os.environ.get("ANTHROPIC_API_KEY"):
             st.error("Нет ключа: задайте переменную окружения ANTHROPIC_API_KEY и перезапустите.")
             st.stop()
         docs, cost, secs = {}, 0.0, 0.0
         with st.spinner("Читаю документы…"):
             for role, label in SLOTS:
                 try:
-                    res = read_slot(uploads[role])
+                    res = read_slot(uploads[role], args.backend)
                 except Exception as ex:  # noqa: BLE001
                     st.error(f"{label}: не удалось прочитать файл ({ex}).")
                     st.stop()
                 docs[role] = res["document"]
-                cost += res["cost_usd"]
+                cost += res.get("cost_usd") or res.get("api_equivalent_usd") or 0
                 secs += res["seconds"]
         ss.docs = docs
         ss.files = {r: [f.name for f in uploads[r]] for r, _ in SLOTS}
         ss.edited, ss.confirmed = set(), None
-        ss.source = f"{MODEL}, {secs:.0f} с, ${cost:.3f}"
+        ss.source = f"{MODEL} ({'подписка' if args.backend == 'cli' else 'API'}), {secs:.0f} с, ${cost:.3f}"
 
     if "docs" not in ss:
         st.info("Загрузите три документа и нажмите «Проверить».")
