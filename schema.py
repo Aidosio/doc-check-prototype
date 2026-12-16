@@ -130,7 +130,11 @@ def norm_name(s: Optional[str]) -> Optional[str]:
     return " ".join(sorted(words))
 
 
+# латинские буквы, которые на бумаге выглядят как кириллица: М400 и M400 на фото не различить
+HOMOGLYPHS = str.maketrans("aceopxykmtbhABCEHKMOPTXY", "асеорхукмтвнАВСЕНКМОРТХУ")
+
+
 def norm_text(s: Optional[str]) -> Optional[str]:
     if not s:
         return None
-    return re.sub(r"\s+", " ", s.strip().lower().replace("ё", "е"))
+    return re.sub(r"\s+", " ", s.strip().translate(HOMOGLYPHS).lower().replace("ё", "е"))
