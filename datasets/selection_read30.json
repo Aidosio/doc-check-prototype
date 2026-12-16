@@ -1,0 +1,373 @@
+{
+ "source": "drew-ipp/invoice-extraction-benchmark (CC-BY-4.0, InvoiceParser Pro)",
+ "seed": 20261216,
+ "purpose": "тест чтения и арифметики, не сверки",
+ "documents": [
+  {
+   "group": "pdf",
+   "doc_id": "clean-fr-right-header",
+   "file": "drew-ipp/corpus/v1/documents/clean-fr-right-header.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/clean-fr-right-header.json",
+   "category": "clean",
+   "severity": null,
+   "tags": [],
+   "description": "French supplier, vendor block on the right."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "credit-unsigned-na",
+   "file": "drew-ipp/corpus/v1/documents/credit-unsigned-na.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/credit-unsigned-na.json",
+   "category": "credit",
+   "severity": null,
+   "tags": [
+    "credit_note",
+    "neg_minus"
+   ],
+   "description": "CREDIT NOTE, negatives printed as 'minus' (amounts printed unsigned)."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "currency-dual-usd-nad-4",
+   "file": "drew-ipp/corpus/v1/documents/currency-dual-usd-nad-4.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/currency-dual-usd-nad-4.json",
+   "category": "currency",
+   "severity": null,
+   "tags": [
+    "dual_currency"
+   ],
+   "description": "Lines in USD, 'TOTAL INVOICE AMOUNT PAYABLE' box in NAD with an Amount column per line."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "freight-trip-reference-3",
+   "file": "drew-ipp/corpus/v1/documents/freight-trip-reference-3.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/freight-trip-reference-3.json",
+   "category": "freight",
+   "severity": null,
+   "tags": [
+    "trip_reference"
+   ],
+   "description": "Transport invoice with Trip No / Load Ref / truck registration printed."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "hard-statement-za",
+   "file": "drew-ipp/corpus/v1/documents/hard-statement-za.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/hard-statement-za.json",
+   "category": "hard",
+   "severity": null,
+   "tags": [
+    "statement"
+   ],
+   "description": "A supplier statement (several invoices and a payment, aged balance) - not a bill."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "multipage-4p-za-5",
+   "file": "drew-ipp/corpus/v1/documents/multipage-4p-za-5.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/multipage-4p-za-5.json",
+   "category": "multipage",
+   "severity": null,
+   "tags": [
+    "multipage",
+    "pages_4",
+    "carried_forward"
+   ],
+   "description": "4 pages, 58 lines continuing across pages, totals on the last page, carried/brought forward rows."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "tax-zero-rated-na",
+   "file": "drew-ipp/corpus/v1/documents/tax-zero-rated-na.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/tax-zero-rated-na.json",
+   "category": "tax",
+   "severity": null,
+   "tags": [],
+   "description": "Zero-rated export: 'VAT 0% (zero-rated)' 0.00."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "clean-us-shipping-and-discount",
+   "file": "drew-ipp/corpus/v1/documents/clean-us-shipping-and-discount.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/clean-us-shipping-and-discount.json",
+   "category": "clean",
+   "severity": null,
+   "tags": [
+    "fixture"
+   ],
+   "description": "US invoice 'us_shipping_and_discount': Both a shipping line and a discount line."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "credit-note-minus-za",
+   "file": "drew-ipp/corpus/v1/documents/credit-note-minus-za.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/credit-note-minus-za.json",
+   "category": "credit",
+   "severity": null,
+   "tags": [
+    "credit_note",
+    "neg_minus"
+   ],
+   "description": "CREDIT NOTE, negatives printed as 'minus'."
+  },
+  {
+   "group": "pdf",
+   "doc_id": "currency-nad-2",
+   "file": "drew-ipp/corpus/v1/documents/currency-nad-2.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/currency-nad-2.json",
+   "category": "currency",
+   "severity": null,
+   "tags": [],
+   "description": "NAD invoice, amounts printed with 'NAD'."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-coffee-stain-mild",
+   "file": "drew-ipp/corpus/v1/documents/photo-coffee-stain-mild.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-coffee-stain-mild.json",
+   "category": "photo",
+   "severity": "mild",
+   "tags": [
+    "carrier",
+    "fuel_surcharge",
+    "accessorials",
+    "coffee_stain"
+   ],
+   "description": "Carrier invoice Walvis Bay - Lubumbashi: linehaul, fuel surcharge %, accessorials. -> coffee stain (mild)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-combo-moderate",
+   "file": "drew-ipp/corpus/v1/documents/photo-combo-moderate.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-combo-moderate.json",
+   "category": "photo",
+   "severity": "moderate",
+   "tags": [
+    "combo"
+   ],
+   "description": "US invoice -> combo (moderate)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-crop-edges-severe",
+   "file": "drew-ipp/corpus/v1/documents/photo-crop-edges-severe.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-crop-edges-severe.json",
+   "category": "photo",
+   "severity": "severe",
+   "tags": [
+    "crop_edges"
+   ],
+   "description": "SA tax invoice -> crop edges (severe)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-crumple-mild",
+   "file": "drew-ipp/corpus/v1/documents/photo-crumple-mild.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-crumple-mild.json",
+   "category": "photo",
+   "severity": "mild",
+   "tags": [
+    "crumple"
+   ],
+   "description": "UK invoice -> crumple (mild)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-low-light-moderate",
+   "file": "drew-ipp/corpus/v1/documents/photo-low-light-moderate.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-low-light-moderate.json",
+   "category": "photo",
+   "severity": "moderate",
+   "tags": [
+    "low_light"
+   ],
+   "description": "Zambian invoice -> low light (moderate)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-low-res-severe",
+   "file": "drew-ipp/corpus/v1/documents/photo-low-res-severe.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-low-res-severe.json",
+   "category": "photo",
+   "severity": "severe",
+   "tags": [
+    "low_res"
+   ],
+   "description": "US invoice -> low res (severe)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-motion-blur-mild",
+   "file": "drew-ipp/corpus/v1/documents/photo-motion-blur-mild.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-motion-blur-mild.json",
+   "category": "photo",
+   "severity": "mild",
+   "tags": [
+    "motion_blur"
+   ],
+   "description": "UK invoice -> motion blur (mild)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-orientation-moderate",
+   "file": "drew-ipp/corpus/v1/documents/photo-orientation-moderate.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-orientation-moderate.json",
+   "category": "photo",
+   "severity": "moderate",
+   "tags": [
+    "orientation"
+   ],
+   "description": "US invoice -> orientation (moderate)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-perspective-severe",
+   "file": "drew-ipp/corpus/v1/documents/photo-perspective-severe.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-perspective-severe.json",
+   "category": "photo",
+   "severity": "severe",
+   "tags": [
+    "perspective"
+   ],
+   "description": "SA tax invoice -> perspective (severe)."
+  },
+  {
+   "group": "photo",
+   "doc_id": "photo-screen-photo-mild",
+   "file": "drew-ipp/corpus/v1/documents/photo-screen-photo-mild.jpg",
+   "answer": "drew-ipp/corpus/v1/answers/photo-screen-photo-mild.json",
+   "category": "photo",
+   "severity": "mild",
+   "tags": [
+    "screen_photo"
+   ],
+   "description": "Namibian tax invoice -> screen photo (mild)."
+  },
+  {
+   "group": "scan",
+   "doc_id": "scan-fax-moderate",
+   "file": "drew-ipp/corpus/v1/documents/scan-fax-moderate.png",
+   "answer": "drew-ipp/corpus/v1/answers/scan-fax-moderate.json",
+   "category": "scan",
+   "severity": "moderate",
+   "tags": [
+    "fax"
+   ],
+   "description": "Zambian invoice -> fax (moderate)."
+  },
+  {
+   "group": "scan",
+   "doc_id": "scan-grayscale-scan-moderate",
+   "file": "drew-ipp/corpus/v1/documents/scan-grayscale-scan-moderate.png",
+   "answer": "drew-ipp/corpus/v1/answers/scan-grayscale-scan-moderate.json",
+   "category": "scan",
+   "severity": "moderate",
+   "tags": [
+    "grayscale_scan"
+   ],
+   "description": "UK invoice -> grayscale scan (moderate)."
+  },
+  {
+   "group": "scan",
+   "doc_id": "scan-noise-moderate",
+   "file": "drew-ipp/corpus/v1/documents/scan-noise-moderate.png",
+   "answer": "drew-ipp/corpus/v1/answers/scan-noise-moderate.json",
+   "category": "scan",
+   "severity": "moderate",
+   "tags": [
+    "carrier",
+    "fuel_surcharge",
+    "accessorials",
+    "noise"
+   ],
+   "description": "Carrier invoice Walvis Bay - Lubumbashi: linehaul, fuel surcharge %, accessorials. -> noise (moderate)."
+  },
+  {
+   "group": "scan",
+   "doc_id": "scan-punch-holes-moderate",
+   "file": "drew-ipp/corpus/v1/documents/scan-punch-holes-moderate.png",
+   "answer": "drew-ipp/corpus/v1/answers/scan-punch-holes-moderate.json",
+   "category": "scan",
+   "severity": "moderate",
+   "tags": [
+    "punch_holes"
+   ],
+   "description": "SA tax invoice -> punch holes (moderate)."
+  },
+  {
+   "group": "scan",
+   "doc_id": "scan-stamp-moderate",
+   "file": "drew-ipp/corpus/v1/documents/scan-stamp-moderate.png",
+   "answer": "drew-ipp/corpus/v1/answers/scan-stamp-moderate.json",
+   "category": "scan",
+   "severity": "moderate",
+   "tags": [
+    "stamp"
+   ],
+   "description": "Namibian tax invoice -> stamp (moderate)."
+  },
+  {
+   "group": "inconsistent_totals",
+   "doc_id": "clean-us-overpaid-invoice",
+   "file": "drew-ipp/corpus/v1/documents/clean-us-overpaid-invoice.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/clean-us-overpaid-invoice.json",
+   "category": "clean",
+   "severity": null,
+   "tags": [
+    "fixture",
+    "inconsistent"
+   ],
+   "description": "US invoice 'us_overpaid_invoice': Printed total is about 23% above subtotal + tax with no charge line explaining it: should be flagged."
+  },
+  {
+   "group": "inconsistent_totals",
+   "doc_id": "hard-total-inflated",
+   "file": "drew-ipp/corpus/v1/documents/hard-total-inflated.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/hard-total-inflated.json",
+   "category": "hard",
+   "severity": null,
+   "tags": [
+    "inconsistent"
+   ],
+   "description": "Printed total 19% above subtotal + VAT, no charge line explains it."
+  },
+  {
+   "group": "inconsistent_totals",
+   "doc_id": "hard-lines-vs-subtotal",
+   "file": "drew-ipp/corpus/v1/documents/hard-lines-vs-subtotal.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/hard-lines-vs-subtotal.json",
+   "category": "hard",
+   "severity": null,
+   "tags": [
+    "inconsistent"
+   ],
+   "description": "Printed subtotal 7% above the sum of the lines."
+  },
+  {
+   "group": "inconsistent_totals",
+   "doc_id": "hard-total-small-residual",
+   "file": "drew-ipp/corpus/v1/documents/hard-total-small-residual.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/hard-total-small-residual.json",
+   "category": "hard",
+   "severity": null,
+   "tags": [
+    "inconsistent"
+   ],
+   "description": "Printed total 4% above subtotal + VAT: small enough to be 'reconciled' as a charge."
+  },
+  {
+   "group": "inconsistent_totals",
+   "doc_id": "hard-wrong-vat-amount",
+   "file": "drew-ipp/corpus/v1/documents/hard-wrong-vat-amount.pdf",
+   "answer": "drew-ipp/corpus/v1/answers/hard-wrong-vat-amount.json",
+   "category": "hard",
+   "severity": null,
+   "tags": [
+    "inconsistent",
+    "wrong_vat"
+   ],
+   "description": "VAT printed as 15% but the amount is 10% of the subtotal; total follows it."
+  }
+ ]
+}

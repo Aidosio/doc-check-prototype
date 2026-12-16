@@ -1,0 +1,27 @@
+комплект вид        формат не совпало   проверьте  не прочитано итог
+C01      clean      pdf    -            -          -            OK
+C02      clean      pdf    -            -          -            OK
+C03      clean      scan   -            -          -            OK
+C04      clean      pdf    -            -          -            OK
+C05      clean      photo  -            -          -            OK
+C06      clean      scan   -            -          -            OK
+C07      clean      pdf    -            -          -            OK
+C08      clean      photo  -            -          -            OK
+C09      clean      pdf    -            -          -            OK
+C10      clean      scan   -            -          -            OK
+C11      clean      pdf    -            -          -            OK
+C12      clean      scan   -            -          -            OK
+E01      error      pdf    1            11         -            OK
+E02      error      scan   5            11         -            OK
+E03      error      photo  9            11         -            OK
+E04      error      pdf    7            11         -            OK
+E05      error      pdf    6            11         -            OK
+E06      error      scan   3            12         -            OK
+E07      error      pdf    2            12         -            OK
+E08      error      photo  8            12         -            OK
+E09      error      pdf    4            12         -            OK
+E10      error      scan   10           12         -            OK
+U01      unreadable photo  -            -          8,10         OK
+U02      unreadable scan   -            -          2            OK
+
+Комплектов: 24 (чистых 12, с ошибкой 10, нечитаемых 2). Замечаний: 0.
