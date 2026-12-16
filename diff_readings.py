@@ -41,7 +41,7 @@ def main(a, b):
                 diffs += 1
                 print(f"{fa.stem} · {k}: {da.get(k)} → {db.get(k)}")
         print(f"{fa.stem}: {ra.get('seconds')} с / {rb.get('seconds')} с; "
-              f"${ra.get('cost_usd') or ra.get('api_equivalent_usd') or 0:.4f} / ${rb.get('cost_usd') or 0:.4f}")
+              f"${ra.get('cost_usd') or ra.get('api_equivalent_usd') or 0:.4f} / ${rb.get('cost_usd') or rb.get('api_equivalent_usd') or 0:.4f}")
     print(f"\nПолей: {total}, отличий: {diffs}.")
     return 1 if diffs else 0
 

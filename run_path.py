@@ -9,7 +9,8 @@
     python run_path.py --backend api         # через API (ключ из ANTHROPIC_API_KEY)
     python run_path.py --source key          # без нейросети: чтение из answer_key.json (проверка сверки и экрана)
 
-Отчёты: report/sverka/<ID>.html, сводка: report/2_sverka_put.md
+Отчёты: results/sverka/<ID>.html, сводка: results/2_sverka_put.md (папка results/ не в git: каждый прогон
+пересобирает их заново, рабочая копия остаётся чистой)
 """
 import argparse
 import json
@@ -63,7 +64,7 @@ def main():
         sys.exit(f"{extra} — комплекты финального теста. Запуск через нейросеть только с --final.")
     key = json.loads((ROOT / "kits" / "answer_key.json").read_text(encoding="utf-8"))
     kits = {k["id"]: k for k in key["kits"]}
-    out_dir = ROOT / "report" / "sverka"
+    out_dir = ROOT / "results" / "sverka"
     out_dir.mkdir(parents=True, exist_ok=True)
     lines = ["# Весь путь: чтение → сверка", "",
              f"Чтение: {'ключ ответов (без нейросети)' if args.source == 'key' else args.model + ' / ' + args.backend}", "",
@@ -89,8 +90,8 @@ def main():
         print(f"{kid}: {res['verdict']} (ожидается {exp}) {'OK' if good else 'НЕ ТАК'}")
         for p in res["problems"]:
             print(f"   [{p['status']}] {p['what']} — " + "; ".join(f"{k}: {v}" for k, v in p["values"].items()))
-    (ROOT / "report" / "2_sverka_put.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\nСводка: report/2_sverka_put.md, отчёты: report/sverka/")
+    (ROOT / "results" / "2_sverka_put.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\nСводка: results/2_sverka_put.md, отчёты: results/sverka/")
     sys.exit(0 if ok_all else 1)
 
 
